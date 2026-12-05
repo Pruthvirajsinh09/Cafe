@@ -17,7 +17,7 @@ import { useTabParam } from '../hooks/useTabParam';
 export default function CashierPage() {
   const [activeTab, setActiveTab] = useTabParam('pending', ['pending', 'history']);
   const [orders, setOrders] = useState([]);
-  const [settings, setSettings] = useState({ currency_symbol: '\u20B9', cafe_name: 'Fursat Cafe' });
+  const [settings, setSettings] = useState({ currency_symbol: '\u20B9', cafe_name: 'Dayro Cafe' });
   const [selectedOrderId, setSelectedOrderId] = useState(null);
   const [paymentMethod, setPaymentMethod] = useState('upi');
   const [discountAmount, setDiscountAmount] = useState('0');

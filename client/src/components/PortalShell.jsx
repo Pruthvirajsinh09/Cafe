@@ -37,7 +37,7 @@ export default function PortalShell({ tabs = [], activeTab, onTabChange, rightEx
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="font-display font-bold text-lg sm:text-xl leading-none text-[#2E2E30]">
-                  Fursat Cafe
+                  Dayro Cafe
                 </h1>
                 <span className={`text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${roleStyle.badge}`}>
                   {roleStyle.label}

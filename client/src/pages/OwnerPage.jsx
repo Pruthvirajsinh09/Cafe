@@ -602,7 +602,7 @@ export default function OwnerPage() {
               <div>
                 <h2 className="font-display text-xl font-bold text-[#2E2E30]">Mobile QR Code Studio</h2>
                 <p className="text-xs text-[#68686E] mt-0.5">
-                  Customers scan a table QR code with their phone camera to open the Fursat Cafe mobile menu and send
+                  Customers scan a table QR code with their phone camera to open the Dayro Cafe mobile menu and send
                   orders directly to your Kitchen.
                 </p>
               </div>
@@ -1194,7 +1194,7 @@ export default function OwnerPage() {
             className="w-full max-w-sm rounded-3xl bg-white border-2 border-[#E5E5E7] p-6 shadow-2xl"
           >
             <div className="text-center border-b border-dashed border-[#D8D8DC] pb-4">
-              <h3 className="font-display text-xl font-bold text-[#2E2E30]">{settings.cafe_name || 'Fursat Cafe'}</h3>
+              <h3 className="font-display text-xl font-bold text-[#2E2E30]">{settings.cafe_name || 'Dayro Cafe'}</h3>
               <p className="text-xs text-[#68686E]">Order &amp; Payment Summary</p>
               <p className="mt-2 font-mono-num text-xs font-bold text-[#8E24AA]">
                 {selectedReceipt.order_number} &bull; Table {selectedReceipt.table_code}

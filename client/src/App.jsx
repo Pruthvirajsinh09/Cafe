@@ -13,7 +13,7 @@ function ProtectedRoute({ allowedRole, children }) {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-sm font-bold text-[#8E24AA]">
-        Loading Fursat Cafe ERP...
+        Loading Dayro Cafe ERP...
       </div>
     );
   }

@@ -1,4 +1,4 @@
-# Fursat Cafe — Cafe ERP & Mobile QR Ordering System
+# Dayro Cafe — Cafe ERP & Mobile QR Ordering System
 
 Full-stack Cafe ERP built with **React**, **Node.js + Express**, **SQLite (`node:sqlite`)**, and **Tailwind CSS** in an **Off-White, Soft Charcoal Grey, and Purple** design palette.
 

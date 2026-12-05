@@ -128,18 +128,18 @@ function seedInitialData() {
     const secret = crypto.randomBytes(32).toString('hex');
     const insertSetting = db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)');
     insertSetting.run('auth_secret', secret);
-    insertSetting.run('cafe_name', 'Fursat Cafe');
+    insertSetting.run('cafe_name', 'Dayro Cafe');
     insertSetting.run('tagline', 'Artisanal Coffee | Fresh Brunch | Craft Coolers');
     insertSetting.run('currency_symbol', '\u20B9');
     insertSetting.run('tax_rate', '5');
-    insertSetting.run('upi_id', 'fursatcafe@upi');
+    insertSetting.run('upi_id', 'dayrocafe@upi');
     insertSetting.run('qr_base_url', '');
   } else {
     db.prepare(
-      `UPDATE settings SET value = 'Fursat Cafe' WHERE key = 'cafe_name' AND value IN ('Peach & Crimson Roastery', 'Mehfil Cafe')`
+      `UPDATE settings SET value = 'Dayro Cafe' WHERE key = 'cafe_name' AND value IN ('Peach & Crimson Roastery', 'Mehfil Cafe', 'Fursat Cafe')`
     ).run();
     db.prepare(
-      `UPDATE settings SET value = 'fursatcafe@upi' WHERE key = 'upi_id' AND value IN ('peachcrimson@upi', 'mehfilcafe@upi')`
+      `UPDATE settings SET value = 'dayrocafe@upi' WHERE key = 'upi_id' AND value IN ('peachcrimson@upi', 'mehfilcafe@upi', 'fursatcafe@upi')`
     ).run();
     db.prepare(`UPDATE settings SET value = 'Artisanal Coffee | Fresh Brunch | Craft Coolers' WHERE key = 'tagline'`).run();
     db.prepare(`UPDATE settings SET value = ? WHERE key = 'currency_symbol'`).run('\u20B9');

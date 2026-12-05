@@ -150,7 +150,7 @@ export default function LoginPage() {
                 <Coffee className="w-7 h-7" />
               </div>
               <div>
-                <h1 className="font-display text-3xl font-bold text-white leading-tight">Fursat Cafe</h1>
+                <h1 className="font-display text-3xl font-bold text-white leading-tight">Dayro Cafe</h1>
                 <p className="text-sm font-medium text-[#E1BEE7]">All-in-One Cafe ERP &amp; QR Ordering</p>
               </div>
             </div>

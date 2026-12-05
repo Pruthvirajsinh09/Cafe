@@ -49,7 +49,7 @@ export default function MobileMenuPage() {
 
   const [tableCode, setTableCode] = useState(initialTable);
   const [settings, setSettings] = useState({
-    cafe_name: 'Fursat Cafe',
+    cafe_name: 'Dayro Cafe',
     tagline: 'Artisanal Coffee | Fresh Brunch | Craft Coolers',
     currency_symbol: '\u20B9',
     tax_rate: '5'
@@ -68,7 +68,7 @@ export default function MobileMenuPage() {
   const [addedToast, setAddedToast] = useState('');
   const [favorites, setFavorites] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('fursat_favs') || '[]');
+      return JSON.parse(localStorage.getItem('dayro_favs') || '[]');
     } catch {
       return [];
     }
@@ -78,8 +78,8 @@ export default function MobileMenuPage() {
   const [detailNotes, setDetailNotes] = useState('');
   const [detailQty, setDetailQty] = useState(1);
 
-  const [guestName, setGuestName] = useState(() => localStorage.getItem('fursat_guest_name') || '');
-  const [guestPhone, setGuestPhone] = useState(() => localStorage.getItem('fursat_guest_phone') || '');
+  const [guestName, setGuestName] = useState(() => localStorage.getItem('dayro_guest_name') || '');
+  const [guestPhone, setGuestPhone] = useState(() => localStorage.getItem('dayro_guest_phone') || '');
   const [orderNotes, setOrderNotes] = useState('');
   const [placing, setPlacing] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -220,7 +220,7 @@ export default function MobileMenuPage() {
     e?.stopPropagation();
     setFavorites((prev) => {
       const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      localStorage.setItem('fursat_favs', JSON.stringify(next));
+      localStorage.setItem('dayro_favs', JSON.stringify(next));
       return next;
     });
   }
@@ -265,8 +265,8 @@ export default function MobileMenuPage() {
     setPlacing(true);
     setErrorMsg('');
     try {
-      localStorage.setItem('fursat_guest_name', cleanName);
-      localStorage.setItem('fursat_guest_phone', guestPhone.trim());
+      localStorage.setItem('dayro_guest_name', cleanName);
+      localStorage.setItem('dayro_guest_phone', guestPhone.trim());
 
       const created = await apiRequest('/public/orders', {
         method: 'POST',
@@ -374,7 +374,7 @@ export default function MobileMenuPage() {
               </div>
               <div>
                 <h1 className="font-display text-xl font-bold leading-tight tracking-tight text-white">
-                  {settings.cafe_name || 'Fursat Cafe'}
+                  {settings.cafe_name || 'Dayro Cafe'}
                 </h1>
                 <p className="text-[11px] text-[#D8D8DC]">Artisanal Coffee &bull; Fresh Brunch &bull; Craft Coolers</p>
               </div>
@@ -760,7 +760,7 @@ export default function MobileMenuPage() {
                   {cartCount}
                 </div>
                 <div className="text-left">
-                  <p className="text-[11px] text-[#E1BEE7] font-semibold">Table {tableCode} &bull; Fursat Cafe</p>
+                  <p className="text-[11px] text-[#E1BEE7] font-semibold">Table {tableCode} &bull; Dayro Cafe</p>
                   <p className="font-mono-num font-extrabold text-base text-white">{formatMoney(total, currency)}</p>
                 </div>
               </div>
@@ -1040,7 +1040,7 @@ export default function MobileMenuPage() {
             <div className="flex items-center justify-between pb-3 border-b border-[#E5E5E7]">
               <div>
                 <p className="text-[10px] font-extrabold uppercase tracking-wider text-[#8E24AA]">
-                  {billData?.cafe_name || 'Fursat Cafe'} &bull; Table {tableCode}
+                  {billData?.cafe_name || 'Dayro Cafe'} &bull; Table {tableCode}
                 </p>
                 <h2 className="font-display text-xl font-bold text-[#2E2E30]">
                   {paidReceipt ? 'Payment Successful' : 'Your Table Bill & Payment'}

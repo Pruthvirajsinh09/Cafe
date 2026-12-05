@@ -303,8 +303,8 @@ router.get('/public/tables/:code/bill', async (req, res) => {
 
   const settings = getSettingsMap();
   const bill = getTableUnpaidBill(code);
-  const cafeName = settings.cafe_name || 'Fursat Cafe';
-  const upiId = settings.upi_id || 'fursatcafe@upi';
+  const cafeName = settings.cafe_name || 'Dayro Cafe';
+  const upiId = settings.upi_id || 'dayrocafe@upi';
   const upiUri = `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(cafeName)}&am=${bill.total.toFixed(
     2
   )}&cu=INR&tn=${encodeURIComponent(`${cafeName} ${code}`)}`;
