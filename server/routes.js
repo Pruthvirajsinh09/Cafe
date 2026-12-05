@@ -432,7 +432,7 @@ router.get('/orders', requireAuth(['owner', 'kitchen', 'staff', 'cashier']), (re
     params.push(String(payment_status));
   }
 
-  query += ' ORDER BY id DESC LIMIT 150';
+  query += ' ORDER BY id DESC LIMIT 300';
   const orders = db.prepare(query).all(...params);
   const itemsStmt = db.prepare('SELECT * FROM order_items WHERE order_id = ? ORDER BY id ASC');
   const enriched = orders.map((o) => ({ ...o, items: itemsStmt.all(o.id) }));

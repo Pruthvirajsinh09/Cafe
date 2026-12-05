@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle,
@@ -10,6 +10,8 @@ import {
   Plus,
   Printer,
   QrCode,
+  Receipt,
+  Search,
   Settings,
   Trash2,
   UserPlus,
@@ -25,12 +27,18 @@ import { useRealtimeEvents } from '../hooks/useRealtimeEvents';
 export default function OwnerPage() {
   const [activeTab, setActiveTab] = useState('overview');
   const [analytics, setAnalytics] = useState(null);
+  const [orders, setOrders] = useState([]);
   const [menu, setMenu] = useState([]);
   const [tables, setTables] = useState([]);
   const [inventory, setInventory] = useState([]);
   const [users, setUsers] = useState([]);
   const [settings, setSettings] = useState({});
   const [networkInfo, setNetworkInfo] = useState(null);
+
+  const [orderFilter, setOrderFilter] = useState('all');
+  const [paymentFilter, setPaymentFilter] = useState('all');
+  const [orderSearch, setOrderSearch] = useState('');
+  const [selectedReceipt, setSelectedReceipt] = useState(null);
 
   const [qrBaseUrl, setQrBaseUrl] = useState('');
   const [qrCards, setQrCards] = useState({});
@@ -63,8 +71,9 @@ export default function OwnerPage() {
   const [notice, setNotice] = useState('');
 
   const loadAll = useCallback(async () => {
-    const [ana, mnu, tbls, inv, usrs, cfg, net] = await Promise.all([
+    const [ana, ords, mnu, tbls, inv, usrs, cfg, net] = await Promise.all([
       apiRequest('/analytics/summary'),
+      apiRequest('/orders'),
       apiRequest('/menu'),
       apiRequest('/tables'),
       apiRequest('/inventory'),
@@ -73,6 +82,7 @@ export default function OwnerPage() {
       apiRequest('/network-info', { public: true })
     ]);
     setAnalytics(ana);
+    setOrders(ords);
     setMenu(mnu);
     setTables(tbls);
     setInventory(inv);
@@ -116,6 +126,40 @@ export default function OwnerPage() {
   }, [activeTab, qrBaseUrl, tables, generateAllQRs]);
 
   const currency = settings.currency_symbol || '\u20B9';
+
+  const orderStats = useMemo(() => {
+    const paid = orders.filter((o) => o.payment_status === 'paid');
+    const unpaid = orders.filter((o) => o.payment_status === 'unpaid' && o.status !== 'cancelled');
+    return {
+      paidTotal: paid.reduce((s, o) => s + o.total, 0),
+      paidCount: paid.length,
+      unpaidTotal: unpaid.reduce((s, o) => s + o.total, 0),
+      unpaidCount: unpaid.length,
+      upiTotal: paid.filter((o) => o.payment_method === 'upi').reduce((s, o) => s + o.total, 0),
+      upiCount: paid.filter((o) => o.payment_method === 'upi').length,
+      cashTotal: paid.filter((o) => o.payment_method === 'cash').reduce((s, o) => s + o.total, 0),
+      cardTotal: paid.filter((o) => o.payment_method === 'card').reduce((s, o) => s + o.total, 0)
+    };
+  }, [orders]);
+
+  const filteredOrders = useMemo(() => {
+    return orders.filter((o) => {
+      if (orderFilter === 'paid' && o.payment_status !== 'paid') return false;
+      if (orderFilter === 'unpaid' && (o.payment_status !== 'unpaid' || o.status === 'cancelled')) return false;
+      if (orderFilter === 'cancelled' && o.status !== 'cancelled') return false;
+      if (paymentFilter !== 'all' && o.payment_method !== paymentFilter) return false;
+      if (orderSearch.trim()) {
+        const q = orderSearch.toLowerCase();
+        const hit =
+          o.order_number?.toLowerCase().includes(q) ||
+          o.customer_name?.toLowerCase().includes(q) ||
+          o.customer_phone?.toLowerCase().includes(q) ||
+          o.table_code?.toLowerCase().includes(q);
+        if (!hit) return false;
+      }
+      return true;
+    });
+  }, [orders, orderFilter, paymentFilter, orderSearch]);
 
   async function handleCreateMenu(e) {
     e.preventDefault();
@@ -199,6 +243,7 @@ export default function OwnerPage() {
 
   const tabs = [
     { id: 'overview', label: 'Owner Analytics', icon: BarChart3 },
+    { id: 'orders', label: 'Orders & Payments', icon: Receipt, badge: orders.length },
     { id: 'qr', label: 'QR Code Studio', icon: QrCode },
     { id: 'menu', label: 'Menu Builder', icon: UtensilsCrossed },
     { id: 'inventory', label: 'Inventory', icon: Boxes, badge: analytics?.lowStock?.length || 0 },
@@ -319,6 +364,223 @@ export default function OwnerPage() {
                   ))}
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Recent Past Orders & Payment Info Preview */}
+          <div className="rounded-3xl bg-white border border-[#E5E5E7] p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 className="font-display text-lg font-bold text-[#2E2E30]">Recent Orders &amp; Payments</h3>
+                <p className="text-xs text-[#68686E]">Latest settled bills and live table orders</p>
+              </div>
+              <button
+                onClick={() => setActiveTab('orders')}
+                className="px-3.5 py-2 rounded-xl bg-[#FCF5FD] border border-[#E1BEE7] text-[#7B1FA2] text-xs font-bold hover:bg-[#F3E5F5] cursor-pointer"
+              >
+                View All Orders ({orders.length})
+              </button>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#F5F4F6] text-[11px] uppercase text-[#48484C]">
+                  <tr>
+                    <th className="px-3 py-2.5">Order</th>
+                    <th className="px-3 py-2.5">Table</th>
+                    <th className="px-3 py-2.5">Customer &amp; Mobile</th>
+                    <th className="px-3 py-2.5">Status</th>
+                    <th className="px-3 py-2.5">Payment</th>
+                    <th className="px-3 py-2.5">Total</th>
+                    <th className="px-3 py-2.5">Bill</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E5E5E7]">
+                  {orders.slice(0, 6).map((o) => (
+                    <tr key={o.id} className="hover:bg-[#FAF9F6]">
+                      <td className="px-3 py-2.5 font-mono-num font-bold text-[#2E2E30]">{o.order_number}</td>
+                      <td className="px-3 py-2.5 font-semibold">{o.table_code}</td>
+                      <td className="px-3 py-2.5">
+                        <span className="font-semibold text-[#2E2E30]">{o.customer_name}</span>
+                        {o.customer_phone && (
+                          <span className="block font-mono-num text-[11px] text-[#68686E]">{o.customer_phone}</span>
+                        )}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <OrderStatusPill status={o.status} />
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <PaymentBadge order={o} />
+                      </td>
+                      <td className="px-3 py-2.5 font-mono-num font-bold text-[#8E24AA]">
+                        {formatMoney(o.total, currency)}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <button
+                          onClick={() => setSelectedReceipt(o)}
+                          className="px-2.5 py-1 rounded-lg bg-[#FCF5FD] border border-[#E1BEE7] text-[#7B1FA2] font-bold cursor-pointer"
+                        >
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeTab === 'orders' && (
+        <div className="space-y-5">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 no-print">
+            <KpiCard
+              title="Paid Orders Revenue"
+              value={formatMoney(orderStats.paidTotal, currency)}
+              sub={`${orderStats.paidCount} completed payments`}
+              tone="primary"
+            />
+            <KpiCard
+              title="Pending / Unpaid"
+              value={formatMoney(orderStats.unpaidTotal, currency)}
+              sub={`${orderStats.unpaidCount} open bills`}
+              tone="purple"
+            />
+            <KpiCard
+              title="UPI / QR Payments"
+              value={formatMoney(orderStats.upiTotal, currency)}
+              sub={`${orderStats.upiCount} UPI transactions`}
+              tone="light"
+            />
+            <KpiCard
+              title="Cash &amp; Card"
+              value={`${formatMoney(orderStats.cashTotal, currency)} / ${formatMoney(orderStats.cardTotal, currency)}`}
+              sub="Cash drawer / Card terminal"
+              tone="charcoal"
+            />
+          </div>
+
+          <div className="rounded-3xl bg-white border border-[#E5E5E7] p-4 sm:p-5 space-y-4 no-print">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  { id: 'all', label: `All (${orders.length})` },
+                  { id: 'paid', label: `Paid / Past (${orderStats.paidCount})` },
+                  { id: 'unpaid', label: `Active / Unpaid (${orderStats.unpaidCount})` },
+                  { id: 'cancelled', label: 'Cancelled' }
+                ].map((f) => (
+                  <button
+                    key={f.id}
+                    onClick={() => setOrderFilter(f.id)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer transition ${
+                      orderFilter === f.id
+                        ? 'bg-[#8E24AA] text-white'
+                        : 'bg-[#F5F4F6] text-[#48484C] hover:bg-[#EFEFF1]'
+                    }`}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  value={paymentFilter}
+                  onChange={(e) => setPaymentFilter(e.target.value)}
+                  className="px-3 py-2 rounded-xl bg-[#FAF9F6] border border-[#E5E5E7] text-xs font-bold"
+                >
+                  <option value="all">All Payment Methods</option>
+                  <option value="upi">UPI / QR</option>
+                  <option value="cash">Cash</option>
+                  <option value="card">Card</option>
+                </select>
+
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 text-[#68686E] absolute left-3 top-2.5" />
+                  <input
+                    type="text"
+                    value={orderSearch}
+                    onChange={(e) => setOrderSearch(e.target.value)}
+                    placeholder="Order #, name, phone, table..."
+                    className="pl-8 pr-3 py-2 rounded-xl bg-[#FAF9F6] border border-[#E5E5E7] text-xs w-52"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-[#E5E5E7]">
+              <table className="w-full text-left text-xs sm:text-sm">
+                <thead className="bg-[#F5F4F6] text-[11px] uppercase text-[#48484C]">
+                  <tr>
+                    <th className="px-4 py-3">Order &amp; Source</th>
+                    <th className="px-4 py-3">Table</th>
+                    <th className="px-4 py-3">Customer &amp; Mobile</th>
+                    <th className="px-4 py-3">Items</th>
+                    <th className="px-4 py-3">Order Status</th>
+                    <th className="px-4 py-3">Payment Info</th>
+                    <th className="px-4 py-3">Total</th>
+                    <th className="px-4 py-3">Time</th>
+                    <th className="px-4 py-3">Receipt</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E5E5E7] bg-white">
+                  {filteredOrders.length === 0 ? (
+                    <tr>
+                      <td colSpan={9} className="px-4 py-10 text-center text-xs text-[#68686E]">
+                        No orders match the current filter.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredOrders.map((o) => (
+                      <tr key={o.id} className="hover:bg-[#FAF9F6]">
+                        <td className="px-4 py-3">
+                          <span className="font-mono-num font-bold text-[#2E2E30] block">{o.order_number}</span>
+                          <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded-md bg-[#EFEFF1] text-[#48484C]">
+                            {o.source === 'qr' ? 'QR Mobile' : 'Staff POS'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 font-bold">{o.table_code}</td>
+                        <td className="px-4 py-3">
+                          <span className="font-semibold text-[#2E2E30] block">{o.customer_name}</span>
+                          <span className="font-mono-num text-[11px] text-[#68686E]">
+                            {o.customer_phone || 'No mobile'}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 max-w-[220px]">
+                          <p className="text-xs text-[#48484C] line-clamp-2">
+                            {o.items?.map((it) => `${it.quantity}x ${it.item_name}`).join(', ')}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3">
+                          <OrderStatusPill status={o.status} />
+                        </td>
+                        <td className="px-4 py-3">
+                          <PaymentBadge order={o} />
+                          {o.discount_amount > 0 && (
+                            <span className="block text-[10px] text-[#7B1FA2] mt-0.5">
+                              Disc: -{formatMoney(o.discount_amount, currency)}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 font-mono-num font-bold text-[#8E24AA]">
+                          {formatMoney(o.total, currency)}
+                        </td>
+                        <td className="px-4 py-3 text-[11px] text-[#68686E] whitespace-nowrap">
+                          {o.paid_at || o.created_at}
+                        </td>
+                        <td className="px-4 py-3">
+                          <button
+                            onClick={() => setSelectedReceipt(o)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#FCF5FD] border border-[#E1BEE7] text-[#7B1FA2] text-xs font-bold hover:bg-[#F3E5F5] cursor-pointer"
+                          >
+                            <Printer className="w-3.5 h-3.5" /> Bill
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
             </div>
           </div>
         </div>
@@ -912,7 +1174,137 @@ export default function OwnerPage() {
           </button>
         </form>
       )}
+
+      {selectedReceipt && (
+        <div
+          className="fixed inset-0 z-50 bg-[#2E2E30]/55 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setSelectedReceipt(null)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-3xl bg-white border-2 border-[#E5E5E7] p-6 shadow-2xl"
+          >
+            <div className="text-center border-b border-dashed border-[#D8D8DC] pb-4">
+              <h3 className="font-display text-xl font-bold text-[#2E2E30]">{settings.cafe_name || 'Fursat Cafe'}</h3>
+              <p className="text-xs text-[#68686E]">Order &amp; Payment Summary</p>
+              <p className="mt-2 font-mono-num text-xs font-bold text-[#8E24AA]">
+                {selectedReceipt.order_number} &bull; Table {selectedReceipt.table_code}
+              </p>
+              <p className="text-xs text-[#48484C] mt-1">
+                {selectedReceipt.customer_name}
+                {selectedReceipt.customer_phone ? ` (${selectedReceipt.customer_phone})` : ''}
+              </p>
+            </div>
+
+            <div className="my-4 space-y-2 text-xs">
+              {selectedReceipt.items?.map((item) => (
+                <div key={item.id} className="flex justify-between">
+                  <span>
+                    {item.quantity}&times; {item.item_name}
+                  </span>
+                  <span className="font-mono-num font-semibold">
+                    {formatMoney(item.unit_price * item.quantity, currency)}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t border-dashed border-[#D8D8DC] pt-3 space-y-1 text-xs">
+              <div className="flex justify-between">
+                <span>Subtotal</span>
+                <span className="font-mono-num">{formatMoney(selectedReceipt.subtotal, currency)}</span>
+              </div>
+              {selectedReceipt.discount_amount > 0 && (
+                <div className="flex justify-between text-[#8E24AA]">
+                  <span>Discount</span>
+                  <span className="font-mono-num">-{formatMoney(selectedReceipt.discount_amount, currency)}</span>
+                </div>
+              )}
+              <div className="flex justify-between">
+                <span>GST ({selectedReceipt.tax_rate}%)</span>
+                <span className="font-mono-num">{formatMoney(selectedReceipt.tax_amount, currency)}</span>
+              </div>
+              <div className="flex justify-between text-base font-bold text-[#2E2E30] pt-1">
+                <span>
+                  Total (
+                  {selectedReceipt.payment_status === 'paid'
+                    ? selectedReceipt.payment_method?.toUpperCase()
+                    : 'UNPAID'}
+                  )
+                </span>
+                <span className="font-mono-num text-[#8E24AA]">{formatMoney(selectedReceipt.total, currency)}</span>
+              </div>
+              {selectedReceipt.payment_method === 'cash' && selectedReceipt.cash_tendered > 0 && (
+                <>
+                  <div className="flex justify-between text-[#68686E]">
+                    <span>Cash Tendered</span>
+                    <span className="font-mono-num">{formatMoney(selectedReceipt.cash_tendered, currency)}</span>
+                  </div>
+                  <div className="flex justify-between text-[#7B1FA2] font-bold">
+                    <span>Change Returned</span>
+                    <span className="font-mono-num">{formatMoney(selectedReceipt.change_due, currency)}</span>
+                  </div>
+                </>
+              )}
+              <p className="text-[11px] text-[#68686E] pt-1">
+                {selectedReceipt.paid_at
+                  ? `Paid at: ${selectedReceipt.paid_at}`
+                  : `Created at: ${selectedReceipt.created_at}`}
+              </p>
+            </div>
+
+            <div className="mt-5 flex gap-2 no-print">
+              <button
+                onClick={() => window.print()}
+                className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-[#AB47BC] to-[#7B1FA2] text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <Printer className="w-3.5 h-3.5" /> Print
+              </button>
+              <button
+                onClick={() => setSelectedReceipt(null)}
+                className="flex-1 py-2.5 rounded-xl bg-[#EFEFF1] text-[#2E2E30] text-xs font-bold cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </PortalShell>
+  );
+}
+
+function OrderStatusPill({ status }) {
+  const map = {
+    pending: 'bg-[#F3E5F5] text-[#7B1FA2]',
+    preparing: 'bg-[#FCF5FD] text-[#8E24AA]',
+    ready: 'bg-[#8E24AA] text-white',
+    served: 'bg-[#EFEFF1] text-[#2E2E30]',
+    paid: 'bg-[#2E2E30] text-white',
+    cancelled: 'bg-[#D8D8DC] text-[#48484C]'
+  };
+  return (
+    <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${map[status] || 'bg-[#EFEFF1]'}`}>
+      {status}
+    </span>
+  );
+}
+
+function PaymentBadge({ order }) {
+  if (order.status === 'cancelled') {
+    return <span className="text-[11px] font-semibold text-[#68686E]">Cancelled</span>;
+  }
+  if (order.payment_status === 'paid') {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#FCF5FD] border border-[#E1BEE7] text-[#7B1FA2] text-[10px] font-extrabold uppercase">
+        Paid &bull; {order.payment_method || 'Done'}
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[#EFEFF1] text-[#48484C] text-[10px] font-bold uppercase">
+      Unpaid
+    </span>
   );
 }
 
