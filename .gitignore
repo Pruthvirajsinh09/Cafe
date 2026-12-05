@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# Build outputs
+client/dist/
+dist/
+
+# Runtime SQLite database files (auto-seeded on startup)
+server/cafe.db
+server/cafe.db-wal
+server/cafe.db-shm
+*.db
+*.db-wal
+*.db-shm
+
+# Environment & logs
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,15 @@
+{
+  "name": "cafe-erp-qr-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cosmic Latte Cafe ERP with 4 Role Portals and Mobile QR Menu Ordering",
+  "scripts": {
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install",
+    "dev": "concurrently -n API,WEB -c yellow,lime \"npm --prefix server run dev\" \"npm --prefix client run dev\"",
+    "build": "npm --prefix client run build",
+    "start": "node server/index.js"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

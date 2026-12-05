@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* 1 - Off White */
+  --color-canvas-50: #FAF9F6;
+  --color-canvas-100: #F5F4F6;
+  --color-canvas-200: #EDEDEF;
+
+  /* 2 - Soft Charcoal Grey */
+  --color-charcoal-900: #2E2E30;
+  --color-charcoal-700: #48484C;
+  --color-charcoal-500: #68686E;
+  --color-charcoal-300: #D8D8DC;
+
+  /* 3 - Purple */
+  --color-purple-50: #FCF5FD;
+  --color-purple-100: #F3E5F5;
+  --color-purple-500: #8E24AA;
+  --color-purple-600: #7B1FA2;
+  --color-purple-500: #8E24AA;
+  --color-purple-600: #7B1FA2;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background: radial-gradient(circle at top right, #F9EFFB 0%, #FAF9F6 48%, #F7F6F5 100%);
+    color: #2E2E30;
+    min-height: 100vh;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #F5F4F6;
+}
+::-webkit-scrollbar-thumb {
+  background: #D1D1D6;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #8E24AA;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+}
+
+@keyframes fadeUpIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes cartPop {
+  0% {
+    transform: scale(0.92);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes pulseRing {
+  0% {
+    box-shadow: 0 0 0 0 rgba(142, 36, 170, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(142, 36, 170, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(142, 36, 170, 0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeUpIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-cart-pop {
+  animation: cartPop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.animate-float-gentle {
+  animation: floatGentle 3.2s ease-in-out infinite;
+}
+
+.animate-pulse-purple {
+  animation: pulseRing 2.2s infinite;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
