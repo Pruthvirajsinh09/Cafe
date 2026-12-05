@@ -17,9 +17,10 @@ import {
 import PortalShell from '../components/PortalShell';
 import { apiRequest, formatMoney } from '../lib/api';
 import { useRealtimeEvents } from '../hooks/useRealtimeEvents';
+import { useTabParam } from '../hooks/useTabParam';
 
 export default function StaffPage() {
-  const [activeTab, setActiveTab] = useState('floor');
+  const [activeTab, setActiveTab] = useTabParam('floor', ['floor', 'pos', 'ready']);
   const [tables, setTables] = useState([]);
   const [orders, setOrders] = useState([]);
   const [menu, setMenu] = useState([]);

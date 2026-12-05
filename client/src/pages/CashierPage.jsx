@@ -12,9 +12,10 @@ import {
 import PortalShell from '../components/PortalShell';
 import { apiRequest, formatMoney } from '../lib/api';
 import { useRealtimeEvents } from '../hooks/useRealtimeEvents';
+import { useTabParam } from '../hooks/useTabParam';
 
 export default function CashierPage() {
-  const [activeTab, setActiveTab] = useState('pending');
+  const [activeTab, setActiveTab] = useTabParam('pending', ['pending', 'history']);
   const [orders, setOrders] = useState([]);
   const [settings, setSettings] = useState({ currency_symbol: '\u20B9', cafe_name: 'Fursat Cafe' });
   const [selectedOrderId, setSelectedOrderId] = useState(null);

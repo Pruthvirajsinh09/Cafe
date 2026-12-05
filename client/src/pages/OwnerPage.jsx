@@ -23,9 +23,18 @@ import {
 import PortalShell from '../components/PortalShell';
 import { apiRequest, formatMoney } from '../lib/api';
 import { useRealtimeEvents } from '../hooks/useRealtimeEvents';
+import { useTabParam } from '../hooks/useTabParam';
 
 export default function OwnerPage() {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useTabParam('overview', [
+    'overview',
+    'orders',
+    'qr',
+    'menu',
+    'inventory',
+    'team',
+    'settings'
+  ]);
   const [analytics, setAnalytics] = useState(null);
   const [orders, setOrders] = useState([]);
   const [menu, setMenu] = useState([]);

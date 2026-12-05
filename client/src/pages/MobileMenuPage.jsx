@@ -92,9 +92,11 @@ export default function MobileMenuPage() {
   const [payingBill, setPayingBill] = useState(false);
   const [paidReceipt, setPaidReceipt] = useState(null);
 
+  const orderStorageKey = `cafe_last_qr_order_${tableCode}`;
+
   const [activeOrder, setActiveOrder] = useState(() => {
     try {
-      const saved = localStorage.getItem('cafe_last_qr_order');
+      const saved = sessionStorage.getItem(`cafe_last_qr_order_${initialTable}`);
       return saved ? JSON.parse(saved) : null;
     } catch {
       return null;
@@ -119,14 +121,14 @@ export default function MobileMenuPage() {
       const ord = await apiRequest(`/public/orders/${orderNum}`, { public: true });
       setActiveOrder(ord);
       if (ord.status === 'paid' || ord.status === 'cancelled') {
-        localStorage.removeItem('cafe_last_qr_order');
+        sessionStorage.removeItem(orderStorageKey);
       } else {
-        localStorage.setItem('cafe_last_qr_order', JSON.stringify(ord));
+        sessionStorage.setItem(orderStorageKey, JSON.stringify(ord));
       }
     } catch {
       // ignore if missing
     }
-  }, []);
+  }, [orderStorageKey]);
 
   useEffect(() => {
     loadMenu();
@@ -282,7 +284,7 @@ export default function MobileMenuPage() {
         }
       });
       setActiveOrder(created);
-      localStorage.setItem('cafe_last_qr_order', JSON.stringify(created));
+      sessionStorage.setItem(orderStorageKey, JSON.stringify(created));
       setCart([]);
       setOrderNotes('');
       setCartOpen(false);
@@ -341,7 +343,7 @@ export default function MobileMenuPage() {
         tax_amount: billData?.tax_amount || 0,
         paidAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       });
-      localStorage.removeItem('cafe_last_qr_order');
+      sessionStorage.removeItem(orderStorageKey);
       if (res.orders?.length) {
         setActiveOrder(res.orders[res.orders.length - 1]);
       }

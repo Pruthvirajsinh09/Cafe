@@ -15,6 +15,7 @@ import {
 import PortalShell from '../components/PortalShell';
 import { apiRequest, minutesElapsed } from '../lib/api';
 import { useRealtimeEvents } from '../hooks/useRealtimeEvents';
+import { useTabParam } from '../hooks/useTabParam';
 
 function playBell() {
   try {
@@ -38,7 +39,7 @@ function playBell() {
 }
 
 export default function KitchenPage() {
-  const [activeTab, setActiveTab] = useState('kds');
+  const [activeTab, setActiveTab] = useTabParam('kds', ['kds', 'availability']);
   const [orders, setOrders] = useState([]);
   const [menuItems, setMenuItems] = useState([]);
   const [soundEnabled, setSoundEnabled] = useState(true);
